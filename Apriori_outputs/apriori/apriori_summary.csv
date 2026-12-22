@@ -1,0 +1,2 @@
+algorithm,min_support,min_confidence,n_transactions,n_items,n_frequent_itemsets,n_rules,avg_confidence,avg_lift,itemset_time_s,matches_mlxtend
+Apriori,0.01,0.5,36969,5158,733,117,0.6236330299063346,22.594442507428806,1.4210132000000613,True
