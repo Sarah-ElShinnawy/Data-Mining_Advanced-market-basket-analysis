@@ -1,0 +1,45 @@
+table FrequentItemsets
+	lineageTag: 1750cd1d-fde2-5c53-b02c-ed0850f90cf0
+
+	column Algorithm
+		dataType: string
+		lineageTag: 3c1eb3be-2e44-5176-b676-4c0487eeecd3
+		summarizeBy: none
+		sourceColumn: Algorithm
+
+	column Itemset
+		dataType: string
+		lineageTag: 19fb2e77-44c5-52bc-9022-49639187d6ba
+		summarizeBy: none
+		sourceColumn: Itemset
+
+	column 'Itemset size'
+		dataType: int64
+		formatString: 0
+		lineageTag: df3def8b-3cb7-51e0-a622-1a9ecf627502
+		summarizeBy: none
+		sourceColumn: Itemset size
+
+	column Support
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 803346e9-6316-5b74-9436-ade34932dec2
+		summarizeBy: average
+		sourceColumn: Support
+
+	partition FrequentItemsets = m
+		mode: import
+		source =
+				let
+					AprRaw = Table.PromoteHeaders(Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\Apriori_outputs\apriori\apriori_frequent_itemsets.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+					AprRen = Table.RenameColumns(AprRaw, {{"itemsets", "Itemset"}, {"length", "Itemset size"}, {"support", "Support"}}),
+					AprClean = Table.AddColumn(AprRen, "Algorithm", each "Apriori", type text),
+					FPRaw = Table.PromoteHeaders(Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\FP-Growth_and_Eclat_outputs\fp_growth_frequent_itemsets.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+					FPClean = Table.AddColumn(Table.SelectColumns(FPRaw, {"Itemset", "Itemset size", "Support"}), "Algorithm", each "FP-Growth", type text),
+					EcRaw = Table.PromoteHeaders(Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\FP-Growth_and_Eclat_outputs\eclat_frequent_itemsets.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+					EcClean = Table.AddColumn(Table.SelectColumns(EcRaw, {"Itemset", "Itemset size", "Support"}), "Algorithm", each "Eclat", type text),
+					Combined = Table.Combine({AprClean, FPClean, EcClean}),
+					Typed = Table.TransformColumnTypes(Combined, {{"Algorithm", type text}, {"Itemset", type text}, {"Itemset size", Int64.Type}, {"Support", type number}})
+				in
+					Typed
+

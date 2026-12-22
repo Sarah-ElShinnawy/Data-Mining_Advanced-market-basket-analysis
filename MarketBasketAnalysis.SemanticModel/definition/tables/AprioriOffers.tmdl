@@ -1,0 +1,59 @@
+table AprioriOffers
+	lineageTag: 5dc12593-5f9e-517a-9a7c-44a5090f1bcf
+
+	column 'If customer buys'
+		dataType: string
+		lineageTag: 2c1cf540-60ee-5574-ba99-4e1cb9325850
+		summarizeBy: none
+		sourceColumn: If customer buys
+
+	column 'Offer on'
+		dataType: string
+		lineageTag: 6bd30f93-da6d-52b2-99be-5f19939bf8e4
+		summarizeBy: none
+		sourceColumn: Offer on
+
+	column Offer
+		dataType: string
+		lineageTag: ca12af4c-d3ce-547c-85b7-81e5baadd9ae
+		summarizeBy: none
+		sourceColumn: Offer
+
+	column support
+		dataType: double
+		formatString: 0.00%
+		lineageTag: c37ad446-36e2-5318-b03a-e3bf3c71ccc8
+		summarizeBy: average
+		sourceColumn: support
+
+	column confidence
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 7fbe263d-5fde-54e7-b255-26c97cbf1b5e
+		summarizeBy: average
+		sourceColumn: confidence
+
+	column lift
+		dataType: double
+		formatString: 0.00
+		lineageTag: f491b2d9-9e18-551e-a3f2-d41231d98526
+		summarizeBy: average
+		sourceColumn: lift
+
+	column OfferLabel
+		dataType: string
+		lineageTag: 3098b0a5-1566-5797-8f19-6147450be32c
+		summarizeBy: none
+		sourceColumn: OfferLabel
+
+	partition AprioriOffers = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\Apriori_outputs\apriori\apriori_offers.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Added Columns" = Table.AddColumn(#"Promoted Headers", "OfferLabel", each [If customer buys] & " → " & [Offer on], type text),
+					#"Changed Type" = Table.TransformColumnTypes(#"Added Columns", {{"If customer buys", type text}, {"Offer on", type text}, {"Offer", type text}, {"support", type number}, {"confidence", type number}, {"lift", type number}, {"OfferLabel", type text}})
+				in
+					#"Changed Type"
+

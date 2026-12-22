@@ -1,0 +1,12 @@
+relationship e1491c39-f409-5264-8901-0fe1d96e27e0
+	fromColumn: FactSales.DateKey
+	toColumn: DimDate.DateKey
+
+relationship 8b9abf64-8ac2-5c68-aedd-f4fa15d9956e
+	fromColumn: FactSales.CustomerKey
+	toColumn: DimCustomer.CustomerKey
+
+relationship e144f625-2160-50e4-b072-d72ef78dcfe0
+	fromColumn: FactSales.StockCode
+	toColumn: DimProduct.StockCode
+

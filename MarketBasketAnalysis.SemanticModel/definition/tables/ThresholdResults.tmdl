@@ -1,0 +1,111 @@
+table ThresholdResults
+	lineageTag: bca3c58e-76bc-59fc-b613-c474f1a4030b
+
+	column algorithm
+		dataType: string
+		lineageTag: cd827f61-6f2b-5158-87e8-63d1702003f7
+		summarizeBy: none
+		sourceColumn: algorithm
+
+	column min_support
+		dataType: double
+		formatString: 0.00%
+		lineageTag: ce1de54c-a862-59e2-be75-1a661caaf2de
+		summarizeBy: none
+		sourceColumn: min_support
+
+	column min_confidence
+		dataType: double
+		formatString: 0%
+		lineageTag: 44584ded-d2e9-5380-9d5c-88f6c5dd8dcb
+		summarizeBy: none
+		sourceColumn: min_confidence
+
+	column n_transactions
+		dataType: int64
+		formatString: #,##0
+		lineageTag: e6d081ce-f5c6-565e-97f8-4a3908aadc24
+		summarizeBy: none
+		sourceColumn: n_transactions
+
+	column n_frequent_items
+		dataType: int64
+		formatString: #,##0
+		lineageTag: ea576995-86d0-5b1c-9210-751128dbe098
+		summarizeBy: average
+		sourceColumn: n_frequent_items
+
+	column n_frequent_itemsets
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 56dc1abe-af4d-50d4-b450-d33434781ab3
+		summarizeBy: average
+		sourceColumn: n_frequent_itemsets
+
+	column max_itemset_len
+		dataType: int64
+		formatString: 0
+		lineageTag: 795daf30-454a-5c45-a250-d76bf49a0920
+		summarizeBy: max
+		sourceColumn: max_itemset_len
+
+	column n_rules
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 00266208-5c1d-55f9-b417-21f05f45aa6d
+		summarizeBy: sum
+		sourceColumn: n_rules
+
+	column avg_confidence
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 459d40fe-ae77-51f5-b309-358328033364
+		summarizeBy: average
+		sourceColumn: avg_confidence
+
+	column avg_lift
+		dataType: double
+		formatString: 0.00
+		lineageTag: dc028f33-d20a-5f5a-9d90-fd0819c07d31
+		summarizeBy: average
+		sourceColumn: avg_lift
+
+	column max_lift
+		dataType: double
+		formatString: 0.00
+		lineageTag: bde3cf95-a62a-58e0-ab94-24c1e696cf02
+		summarizeBy: max
+		sourceColumn: max_lift
+
+	column itemset_time_s
+		dataType: double
+		formatString: 0.00
+		lineageTag: 57d83494-8697-5519-9b7e-b8b069707d52
+		summarizeBy: average
+		sourceColumn: itemset_time_s
+
+	column rule_time_s
+		dataType: double
+		formatString: 0.00
+		lineageTag: 7360a0a8-9fe0-5e7c-bb9e-be44296d6402
+		summarizeBy: average
+		sourceColumn: rule_time_s
+
+	column ThresholdLabel
+		dataType: string
+		lineageTag: 61863a58-38ee-5a7f-868b-8458d8dee6b0
+		summarizeBy: none
+		sourceColumn: ThresholdLabel
+
+	partition ThresholdResults = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\Apriori_outputs\apriori\apriori_threshold_results.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Replaced Empty" = Table.ReplaceValue(#"Promoted Headers", "", null, Replacer.ReplaceValue, {"avg_confidence", "avg_lift", "max_lift"}),
+					#"Changed Type" = Table.TransformColumnTypes(#"Replaced Empty", {{"algorithm", type text}, {"min_support", type number}, {"min_confidence", type number}, {"n_transactions", Int64.Type}, {"n_frequent_items", Int64.Type}, {"n_frequent_itemsets", Int64.Type}, {"max_itemset_len", Int64.Type}, {"n_rules", Int64.Type}, {"avg_confidence", type number}, {"avg_lift", type number}, {"max_lift", type number}, {"itemset_time_s", type number}, {"rule_time_s", type number}}),
+					#"Added Columns" = Table.AddColumn(#"Changed Type", "ThresholdLabel", each "Sup " & Text.From(Number.Round([min_support] * 100, 2)) & "% / Conf " & Text.From(Number.Round([min_confidence] * 100, 0)) & "%", type text)
+				in
+					#"Added Columns"
+

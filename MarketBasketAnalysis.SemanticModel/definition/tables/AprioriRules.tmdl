@@ -1,0 +1,87 @@
+table AprioriRules
+	lineageTag: 4b3790b0-ee17-5e70-9ee6-9233bac13851
+
+	column algorithm
+		dataType: string
+		lineageTag: e540c397-bfd3-5824-a25d-3783cc7a53e6
+		summarizeBy: none
+		sourceColumn: algorithm
+
+	column antecedents
+		dataType: string
+		lineageTag: ea44385d-575c-5cf5-88d9-14e511aeb874
+		summarizeBy: none
+		sourceColumn: antecedents
+
+	column consequents
+		dataType: string
+		lineageTag: 2d6fcfec-8476-5673-b711-5e482755da12
+		summarizeBy: none
+		sourceColumn: consequents
+
+	column 'antecedent support'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: bd481398-82a1-56b7-96c0-83dbeec2b37a
+		summarizeBy: average
+		sourceColumn: antecedent support
+
+	column 'consequent support'
+		dataType: double
+		formatString: 0.00%
+		lineageTag: e0ad864e-e53e-5024-b156-d1e4c5863284
+		summarizeBy: average
+		sourceColumn: consequent support
+
+	column support
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b03f4871-33c2-5a70-9a3c-0416eebbeafb
+		summarizeBy: average
+		sourceColumn: support
+
+	column confidence
+		dataType: double
+		formatString: 0.0%
+		lineageTag: d2b3b8c5-c50f-5626-ac13-6d9be4eebd07
+		summarizeBy: average
+		sourceColumn: confidence
+
+	column lift
+		dataType: double
+		formatString: 0.00
+		lineageTag: 41fb2ea6-f70a-5f8a-9bd1-2549c0dd9c08
+		summarizeBy: average
+		sourceColumn: lift
+
+	column leverage
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 5e089ca8-d9bb-59d7-9b84-442909ab6e8e
+		summarizeBy: average
+		sourceColumn: leverage
+
+	column conviction
+		dataType: double
+		formatString: 0.00
+		lineageTag: 5985813a-8d21-5382-b10f-b5c0c776e0f7
+		summarizeBy: average
+		sourceColumn: conviction
+
+	column RuleLabel
+		dataType: string
+		lineageTag: 733cdfbb-5fcd-5b8e-a7b1-d5f6037273d4
+		summarizeBy: none
+		sourceColumn: RuleLabel
+
+	partition AprioriRules = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\Apriori_outputs\apriori\apriori_rules.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Added Columns" = Table.AddColumn(#"Promoted Headers", "RuleLabel", each [antecedents] & " → " & [consequents], type text),
+					#"Changed Type" = Table.TransformColumnTypes(#"Added Columns", {{"algorithm", type text}, {"antecedents", type text}, {"consequents", type text}, {"antecedent support", type number}, {"consequent support", type number}, {"support", type number}, {"confidence", type number}, {"lift", type number}, {"leverage", type number}, {"conviction", type number}, {"RuleLabel", type text}})
+				in
+					#"Changed Type"
+

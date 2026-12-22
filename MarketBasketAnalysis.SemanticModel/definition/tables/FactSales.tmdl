@@ -1,0 +1,77 @@
+table FactSales
+	lineageTag: 580a624a-1fd5-5d0a-ae1d-a18aff8de878
+
+	column FactSalesKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aafc55e4-2e9b-5da7-84d0-6ca4b0d7395c
+		summarizeBy: none
+		sourceColumn: FactSalesKey
+
+	column InvoiceNo
+		dataType: int64
+		formatString: 0
+		lineageTag: 665d1791-b359-5cca-a026-d473c6e9e2b7
+		summarizeBy: none
+		sourceColumn: InvoiceNo
+
+	column StockCode
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d213008-40e9-5294-b04e-a92857d3c4ef
+		summarizeBy: none
+		sourceColumn: StockCode
+
+	column CustomerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f1fdd76-e683-5ed0-ad50-b87a2d38aa59
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: ef11a34a-dd14-5e11-957e-c5d6be44733d
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column InvoiceDateTime
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 75408221-702e-5c3b-8846-f9535b70b738
+		summarizeBy: none
+		sourceColumn: InvoiceDateTime
+
+	column Quantity
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 4bb617db-225c-5e4b-a354-adc7d05bb14f
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column UnitPrice
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: 6166f1d5-35a8-54aa-b9bf-7e4fb5962571
+		summarizeBy: average
+		sourceColumn: UnitPrice
+
+	column SalesAmount
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: 5460b009-eb1b-59d2-800b-2c518ddf56a9
+		summarizeBy: sum
+		sourceColumn: SalesAmount
+
+	partition FactSales = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\FactSales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"FactSalesKey", Int64.Type}, {"InvoiceNo", Int64.Type}, {"StockCode", Int64.Type}, {"CustomerKey", Int64.Type}, {"DateKey", Int64.Type}, {"InvoiceDateTime", type datetime}, {"Quantity", Int64.Type}, {"UnitPrice", type number}, {"SalesAmount", type number}})
+				in
+					#"Changed Type"
+

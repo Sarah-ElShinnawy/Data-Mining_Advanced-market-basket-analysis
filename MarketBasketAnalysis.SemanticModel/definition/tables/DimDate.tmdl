@@ -1,0 +1,85 @@
+table DimDate
+	lineageTag: 69ea6153-3d5b-5232-bb51-80bcb06fde25
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: b69d96a4-b360-5b2b-a59b-7beae7200527
+		summarizeBy: none
+		sourceColumn: DateKey
+
+	column FullDate
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: aecb2ab5-9858-59a1-87bb-6db70fe6b97c
+		summarizeBy: none
+		sourceColumn: FullDate
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b6086e5-95b3-5923-abd9-84e21a2d6e36
+		summarizeBy: none
+		sourceColumn: Day
+
+	column MonthNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f4c708a-5a8a-56b6-9cfd-f7da7aab18bb
+		summarizeBy: none
+		sourceColumn: MonthNumber
+
+	column MonthName
+		dataType: string
+		lineageTag: 8b7545be-3a0b-5b2a-8581-f91315d62aff
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNumber
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b2243c1-bebe-54d8-8330-57d73b94ca18
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: e1152cbb-25f2-5859-928c-f495695df0fa
+		summarizeBy: none
+		sourceColumn: Year
+
+	column YearMonth
+		dataType: string
+		lineageTag: f6578359-a59c-540b-971e-0dfeed59fd5f
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: YearMonthSort
+
+	column YearMonthSort
+		dataType: int64
+		formatString: 0
+		lineageTag: a0de95c6-5663-5312-9a19-e1441696c11e
+		summarizeBy: none
+		sourceColumn: YearMonthSort
+
+	column QuarterLabel
+		dataType: string
+		lineageTag: 7b9e9229-e8f0-5082-bef4-2ea6a3861843
+		summarizeBy: none
+		sourceColumn: QuarterLabel
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DimDate.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Added YearMonth" = Table.AddColumn(#"Promoted Headers", "YearMonth", each Text.From([Year]) & "-" & Text.PadStart(Text.From([MonthNumber]), 2, "0"), type text),
+					#"Added YearMonthSort" = Table.AddColumn(#"Added YearMonth", "YearMonthSort", each Number.From([Year]) * 100 + Number.From([MonthNumber]), Int64.Type),
+					#"Added Columns" = Table.AddColumn(#"Added YearMonthSort", "QuarterLabel", each Text.From([Year]) & " Q" & Text.From([Quarter]), type text),
+					#"Changed Type" = Table.TransformColumnTypes(#"Added Columns", {{"DateKey", Int64.Type}, {"FullDate", type datetime}, {"Day", Int64.Type}, {"MonthNumber", Int64.Type}, {"MonthName", type text}, {"Quarter", Int64.Type}, {"Year", Int64.Type}, {"YearMonth", type text}, {"YearMonthSort", Int64.Type}, {"QuarterLabel", type text}})
+				in
+					#"Changed Type"
+

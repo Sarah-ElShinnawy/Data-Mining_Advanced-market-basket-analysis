@@ -1,0 +1,35 @@
+table AlgorithmSummary
+	lineageTag: 6139f4b3-f81b-539a-95ba-60866e62ca5b
+
+	column Algorithm
+		dataType: string
+		lineageTag: 38d8fdc1-b97d-5595-a55e-7975845dbfb5
+		summarizeBy: none
+		sourceColumn: Algorithm
+
+	column 'Frequent itemsets'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: c2741c3d-04ab-5d18-ac9e-b1adeb50930b
+		summarizeBy: sum
+		sourceColumn: Frequent itemsets
+
+	column 'Association rules'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: e772a13a-5f52-5944-a89a-b0df76e41a4a
+		summarizeBy: sum
+		sourceColumn: Association rules
+
+	partition AlgorithmSummary = m
+		mode: import
+		source =
+				let
+					AprRaw = Table.PromoteHeaders(Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\Apriori_outputs\apriori\apriori_summary.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+					AprClean = Table.RenameColumns(Table.SelectColumns(AprRaw, {"algorithm", "n_frequent_itemsets", "n_rules"}), {{"algorithm", "Algorithm"}, {"n_frequent_itemsets", "Frequent itemsets"}, {"n_rules", "Association rules"}}),
+					FPERaw = Table.PromoteHeaders(Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\FP-Growth_and_Eclat_outputs\algorithm_summary.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+					Combined = Table.Combine({AprClean, FPERaw}),
+					Typed = Table.TransformColumnTypes(Combined, {{"Algorithm", type text}, {"Frequent itemsets", Int64.Type}, {"Association rules", Int64.Type}})
+				in
+					Typed
+

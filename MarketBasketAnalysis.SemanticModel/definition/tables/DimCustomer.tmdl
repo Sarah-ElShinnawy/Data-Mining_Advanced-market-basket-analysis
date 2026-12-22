@@ -1,0 +1,33 @@
+table DimCustomer
+	lineageTag: 881f7a60-57b2-505c-86dc-e9aa00ff66e3
+
+	column CustomerKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a006b58-975f-516d-ac8c-c8e4f5df60e7
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+	column CustomerID
+		dataType: int64
+		formatString: 0
+		lineageTag: 383755f8-0117-5462-ac37-4d73423494c2
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column Country
+		dataType: string
+		lineageTag: bac91852-30f3-5f6c-85eb-276961ae41e0
+		summarizeBy: none
+		sourceColumn: Country
+
+	partition DimCustomer = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DimCustomer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"CustomerKey", Int64.Type}, {"CustomerID", Int64.Type}, {"Country", type text}})
+				in
+					#"Changed Type"
+

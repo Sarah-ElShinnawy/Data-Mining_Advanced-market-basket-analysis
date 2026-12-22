@@ -1,0 +1,265 @@
+table _Measures
+	lineageTag: cc682e44-77d0-58e3-abda-34f831a53d6c
+
+	measure 'Total Revenue' = SUM(FactSales[SalesAmount])
+		formatString: $#,##0
+		displayFolder: 1. DWH Overview
+		lineageTag: e6a57897-d701-5518-ab14-1d4d1bf9f1cc
+
+	measure 'Total Units Sold' = SUM(FactSales[Quantity])
+		formatString: #,##0
+		displayFolder: 1. DWH Overview
+		lineageTag: bfda63ca-7ec7-55ed-96ff-346001f920a5
+
+	measure 'Total Baskets' = DISTINCTCOUNT(FactSales[InvoiceNo])
+		formatString: #,##0
+		displayFolder: 1. DWH Overview
+		lineageTag: c3d68e91-3856-5288-b022-8811fc3b2aaf
+
+	measure 'Active Customers' = DISTINCTCOUNT(FactSales[CustomerKey])
+		formatString: #,##0
+		displayFolder: 1. DWH Overview
+		lineageTag: 0f44b283-d22c-52d2-99a2-a2031d0a9842
+
+	measure 'Avg Basket Value' = DIVIDE([Total Revenue], [Total Baskets], 0)
+		formatString: $#,##0.00
+		displayFolder: 1. DWH Overview
+		lineageTag: 10e8ae8f-0ab5-56ee-bac4-b717a809608c
+
+	measure 'Avg Units per Basket' = DIVIDE([Total Units Sold], [Total Baskets], 0)
+		formatString: 0.0
+		displayFolder: 1. DWH Overview
+		lineageTag: 0a017972-5528-53b0-b8d7-f16beddf81f0
+
+	measure 'Apriori Rules Count' = COUNTROWS(AprioriRules)
+		formatString: #,##0
+		displayFolder: 2. Apriori Rules
+		lineageTag: 9c5721de-a209-5816-829a-e1841afddda5
+
+	measure 'Apriori Avg Support' = AVERAGE(AprioriRules[support])
+		formatString: 0.00%
+		displayFolder: 2. Apriori Rules
+		lineageTag: cd808e14-e508-5917-983f-6e1c20bef94b
+
+	measure 'Apriori Avg Confidence' = AVERAGE(AprioriRules[confidence])
+		formatString: 0.0%
+		displayFolder: 2. Apriori Rules
+		lineageTag: 1a2617a3-a948-5964-b4b2-f9ab0b939da1
+
+	measure 'Apriori Avg Lift' = AVERAGE(AprioriRules[lift])
+		formatString: 0.00
+		displayFolder: 2. Apriori Rules
+		lineageTag: 8b5d4235-cf24-54d9-b261-8ece4e649615
+
+	measure 'Apriori Avg Leverage' = AVERAGE(AprioriRules[leverage])
+		formatString: 0.0000
+		displayFolder: 2. Apriori Rules
+		lineageTag: e4ccc776-cb0c-5329-aa37-022046eaf810
+
+	measure 'Apriori Avg Conviction' = AVERAGE(AprioriRules[conviction])
+		formatString: 0.00
+		displayFolder: 2. Apriori Rules
+		lineageTag: 0105c4a5-d65b-5eaf-a651-1d418ae5464c
+
+	measure 'Total Offers Count' = COUNTROWS(AprioriOffers)
+		formatString: #,##0
+		displayFolder: 3. Offers & Itemsets
+		lineageTag: c135e78f-9e52-5b03-ab50-a158fce5f4b5
+
+	measure 'Offer Avg Support' = AVERAGE(AprioriOffers[support])
+		formatString: 0.00%
+		displayFolder: 3. Offers & Itemsets
+		lineageTag: af686c86-b729-5630-bb58-b3b9adb76768
+
+	measure 'Offer Avg Confidence' = AVERAGE(AprioriOffers[confidence])
+		formatString: 0.0%
+		displayFolder: 3. Offers & Itemsets
+		lineageTag: b96a14ba-c134-5594-8a38-b9b5c5d8febc
+
+	measure 'Offer Avg Lift' = AVERAGE(AprioriOffers[lift])
+		formatString: 0.00
+		displayFolder: 3. Offers & Itemsets
+		lineageTag: 09474c0d-cc1e-5dbc-8b89-43291f3c6047
+
+	measure 'Frequent Itemsets Count' = COUNTROWS(FrequentItemsets)
+		formatString: #,##0
+		displayFolder: 3. Offers & Itemsets
+		lineageTag: 9ce08080-e538-52c2-af27-e0a4331abbad
+
+	measure 'Itemset Avg Support' = AVERAGE(FrequentItemsets[Support])
+		formatString: 0.00%
+		displayFolder: 3. Offers & Itemsets
+		lineageTag: ebd6eea1-837d-5237-b8f7-2ad7f20bcd73
+
+	measure 'Algorithms Compared' = DISTINCTCOUNT(AlgorithmSummary[Algorithm])
+		formatString: #,##0
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: 679eb7d7-a4b5-57ca-9a82-136eec40841c
+
+	measure 'All Rules Avg Confidence' = AVERAGE(AllAlgorithmRules[Confidence])
+		formatString: 0.0%
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: 737d3d19-7f79-52f3-a90c-631799bf8e8e
+
+	measure 'All Rules Avg Lift' = AVERAGE(AllAlgorithmRules[Lift])
+		formatString: 0.00
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: caa2a0a2-edbc-56ec-8ea6-467a74f6b028
+
+	measure 'All Rules Max Lift' = MAX(AllAlgorithmRules[Lift])
+		formatString: 0.00
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: a99f5a58-fa73-5ef6-a56e-6c6fc14c741e
+
+	measure 'Threshold Rules Count' = SUM(ThresholdResults[n_rules])
+		formatString: #,##0
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: 75d32404-0bbd-5678-a8da-ba5d5df6e64b
+
+	measure 'Threshold Avg Lift' = AVERAGE(ThresholdResults[avg_lift])
+		formatString: 0.00
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: 30baba13-887d-53f0-9021-d6d38c769472
+
+	measure 'Support Exp Itemsets' = SUM(SupportExperiment[Number of frequent itemsets])
+		formatString: #,##0
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: d53433d5-a83e-5934-905b-6928023fcc8b
+
+	measure 'Confidence Exp Rules' = SUM(ConfidenceExperiment[Number of rules])
+		formatString: #,##0
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: 925d2e35-5eb6-52a0-889a-f14be37ff37e
+
+	measure 'Summary Frequent Itemsets' = SUM(AlgorithmSummary[Frequent itemsets])
+		formatString: #,##0
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: 733c47d1-497d-5088-85e0-f91affdb9c90
+
+	measure 'Summary Rules Count' = SUM(AlgorithmSummary[Association rules])
+		formatString: #,##0
+		displayFolder: 4. Algorithm Comparison
+		lineageTag: 44a18181-d47a-56c6-8ec5-67fdf790bfd7
+
+	measure 'Dynamic Scope Baskets' = CALCULATE(DISTINCTCOUNT(FactSales[InvoiceNo]), REMOVEFILTERS(DimProduct))
+		formatString: #,##0
+		displayFolder: 5. Live Pair Explorer
+		lineageTag: 4d977043-cc74-58d1-b485-4ebc9e97d11c
+
+	measure 'Dynamic Product A Baskets' =
+			IF(
+			    HASONEVALUE(DimProduct[Description]),
+			    FORMAT(DISTINCTCOUNT(FactSales[InvoiceNo]), "#,##0"),
+			    "Pick Product A"
+			)
+		formatString: @
+		displayFolder: 5. Live Pair Explorer
+		lineageTag: 1c267226-1607-5865-943f-bd0909bbe06b
+
+	measure 'Dynamic Both Baskets' =
+			VAR InvoicesA = CALCULATETABLE(VALUES(FactSales[InvoiceNo]))
+			VAR SelB = VALUES(DimProductTarget[StockCode])
+			VAR InvoicesB = CALCULATETABLE(
+			    VALUES(FactSales[InvoiceNo]),
+			    REMOVEFILTERS(DimProduct),
+			    TREATAS(SelB, FactSales[StockCode])
+			)
+			RETURN
+			IF(
+			    HASONEVALUE(DimProduct[Description]) && HASONEVALUE(DimProductTarget[Description]),
+			    IF(
+			        SELECTEDVALUE(DimProduct[StockCode]) = SELECTEDVALUE(DimProductTarget[StockCode]),
+			        "Same Product",
+			        FORMAT(COUNTROWS(INTERSECT(InvoicesA, InvoicesB)), "#,##0")
+			    ),
+			    "Pick A & B"
+			)
+		formatString: @
+		displayFolder: 5. Live Pair Explorer
+		lineageTag: 919959b6-4839-5abe-b764-c348126d1f75
+
+	measure 'Dynamic Confidence Pct' =
+			VAR InvoicesA = CALCULATETABLE(VALUES(FactSales[InvoiceNo]))
+			VAR SelB = VALUES(DimProductTarget[StockCode])
+			VAR InvoicesB = CALCULATETABLE(
+			    VALUES(FactSales[InvoiceNo]),
+			    REMOVEFILTERS(DimProduct),
+			    TREATAS(SelB, FactSales[StockCode])
+			)
+			VAR BothCnt = COUNTROWS(INTERSECT(InvoicesA, InvoicesB))
+			VAR ACnt = DISTINCTCOUNT(FactSales[InvoiceNo])
+			RETURN
+			IF(
+			    HASONEVALUE(DimProduct[Description]) && HASONEVALUE(DimProductTarget[Description]),
+			    IF(
+			        SELECTEDVALUE(DimProduct[StockCode]) = SELECTEDVALUE(DimProductTarget[StockCode]),
+			        "100.0%",
+			        FORMAT(DIVIDE(BothCnt, ACnt, 0), "0.0%")
+			    ),
+			    "Pick A & B"
+			)
+		formatString: @
+		displayFolder: 5. Live Pair Explorer
+		lineageTag: 8fe27ba2-ca07-516c-9aae-21cfc063d3e1
+
+	measure 'Dynamic Pair Lift' =
+			VAR InvoicesA = CALCULATETABLE(VALUES(FactSales[InvoiceNo]))
+			VAR SelB = VALUES(DimProductTarget[StockCode])
+			VAR InvoicesB = CALCULATETABLE(
+			    VALUES(FactSales[InvoiceNo]),
+			    REMOVEFILTERS(DimProduct),
+			    TREATAS(SelB, FactSales[StockCode])
+			)
+			VAR BothCnt = COUNTROWS(INTERSECT(InvoicesA, InvoicesB))
+			VAR ACnt = DISTINCTCOUNT(FactSales[InvoiceNo])
+			VAR BCnt = COUNTROWS(InvoicesB)
+			VAR Conf = DIVIDE(BothCnt, ACnt, 0)
+			VAR SupB = DIVIDE(BCnt, [Dynamic Scope Baskets], 0)
+			RETURN
+			IF(
+			    HASONEVALUE(DimProduct[Description]) && HASONEVALUE(DimProductTarget[Description]),
+			    IF(
+			        SELECTEDVALUE(DimProduct[StockCode]) = SELECTEDVALUE(DimProductTarget[StockCode]),
+			        "—",
+			        FORMAT(DIVIDE(Conf, SupB, 0), "0.00") & "x"
+			    ),
+			    "Pick A & B"
+			)
+		formatString: @
+		displayFolder: 5. Live Pair Explorer
+		lineageTag: 7c37b91e-d8b9-568d-a180-9074c2148afc
+
+	measure 'Dynamic White-Space Customers' =
+			VAR CustA = CALCULATETABLE(VALUES(FactSales[CustomerKey]))
+			VAR SelB = VALUES(DimProductTarget[StockCode])
+			VAR CustB = CALCULATETABLE(
+			    VALUES(FactSales[CustomerKey]),
+			    REMOVEFILTERS(DimProduct),
+			    TREATAS(SelB, FactSales[StockCode])
+			)
+			RETURN
+			IF(
+			    HASONEVALUE(DimProduct[Description]) && HASONEVALUE(DimProductTarget[Description]),
+			    FORMAT(COUNTROWS(EXCEPT(CustA, CustB)), "#,##0"),
+			    "Pick A & B"
+			)
+		formatString: @
+		displayFolder: 5. Live Pair Explorer
+		lineageTag: 76bd2bed-3a94-5c01-a35a-5bb36cfb5a08
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d63f4045-db22-59a1-bde5-0d383811b74b
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [Placeholder = Int64.Type], {{1}})
+				in
+					Source
+

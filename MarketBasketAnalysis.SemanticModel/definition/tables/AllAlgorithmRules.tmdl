@@ -1,0 +1,64 @@
+table AllAlgorithmRules
+	lineageTag: 632ebd61-d511-5832-a124-c9be6cf7701f
+
+	column Algorithm
+		dataType: string
+		lineageTag: edfe7526-eb58-5e3e-8feb-e933ecfa3eb9
+		summarizeBy: none
+		sourceColumn: Algorithm
+
+	column Antecedent
+		dataType: string
+		lineageTag: e44ce6fd-1226-55ef-8451-33d810d8393c
+		summarizeBy: none
+		sourceColumn: Antecedent
+
+	column Consequent
+		dataType: string
+		lineageTag: 61513797-b354-53c2-887f-de141959e252
+		summarizeBy: none
+		sourceColumn: Consequent
+
+	column Support
+		dataType: double
+		formatString: 0.00%
+		lineageTag: c6390926-c547-5a8d-a0f8-164a4533b095
+		summarizeBy: average
+		sourceColumn: Support
+
+	column Confidence
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 50124f45-c20b-5c05-8482-4059d7896af9
+		summarizeBy: average
+		sourceColumn: Confidence
+
+	column Lift
+		dataType: double
+		formatString: 0.00
+		lineageTag: c320d068-8e27-59e8-b3a7-2fa2b406ccc4
+		summarizeBy: average
+		sourceColumn: Lift
+
+	column RuleLabel
+		dataType: string
+		lineageTag: 9fa3fa13-662b-51ff-ae9e-c81ce88e6e7e
+		summarizeBy: none
+		sourceColumn: RuleLabel
+
+	partition AllAlgorithmRules = m
+		mode: import
+		source =
+				let
+					AprRaw = Table.PromoteHeaders(Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\Apriori_outputs\apriori\apriori_rules.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+					AprClean = Table.RenameColumns(Table.SelectColumns(AprRaw, {"algorithm", "antecedents", "consequents", "support", "confidence", "lift"}), {{"algorithm", "Algorithm"}, {"antecedents", "Antecedent"}, {"consequents", "Consequent"}, {"support", "Support"}, {"confidence", "Confidence"}, {"lift", "Lift"}}),
+					FPRaw = Table.PromoteHeaders(Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\FP-Growth_and_Eclat_outputs\fp_growth_association_rules.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+					FPClean = Table.AddColumn(FPRaw, "Algorithm", each "FP-Growth", type text),
+					EcRaw = Table.PromoteHeaders(Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\FP-Growth_and_Eclat_outputs\eclat_association_rules.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), [PromoteAllScalars=true]),
+					EcClean = Table.AddColumn(EcRaw, "Algorithm", each "Eclat", type text),
+					Combined = Table.Combine({AprClean, FPClean, EcClean}),
+					WithLabel = Table.AddColumn(Combined, "RuleLabel", each [Antecedent] & " → " & [Consequent], type text),
+					Typed = Table.TransformColumnTypes(WithLabel, {{"Algorithm", type text}, {"Antecedent", type text}, {"Consequent", type text}, {"Support", type number}, {"Confidence", type number}, {"Lift", type number}, {"RuleLabel", type text}})
+				in
+					Typed
+

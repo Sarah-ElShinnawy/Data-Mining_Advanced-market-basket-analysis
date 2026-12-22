@@ -1,0 +1,68 @@
+{
+  "name": "MBACustomTheme",
+  "dataColors": [
+    "#AC1212",
+    "#DC901E",
+    "#EEB42C",
+    "#4A0202",
+    "#180404",
+    "#C86419",
+    "#820B0B",
+    "#D4A23A"
+  ],
+  "background": "#FDF9F3",
+  "foreground": "#180404",
+  "tableAccent": "#AC1212",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            }
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E6D5C3"
+              }
+            },
+            "radius": 12
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Segoe UI",
+            "fontSize": 11,
+            "bold": true,
+            "fontColor": {
+              "solid": {
+                "color": "#180404"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FDF9F3"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

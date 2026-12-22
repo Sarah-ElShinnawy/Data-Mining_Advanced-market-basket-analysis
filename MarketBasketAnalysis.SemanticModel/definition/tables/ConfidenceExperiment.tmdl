@@ -1,0 +1,27 @@
+table ConfidenceExperiment
+	lineageTag: 03a3b0da-e07c-5f8a-992b-720b4f93c79e
+
+	column 'Minimum confidence'
+		dataType: double
+		formatString: 0%
+		lineageTag: 03fed384-575a-5022-8c8f-36f381a2cd46
+		summarizeBy: none
+		sourceColumn: Minimum confidence
+
+	column 'Number of rules'
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 5bc41d25-96c3-5bc0-881d-95fdacf1dd4f
+		summarizeBy: sum
+		sourceColumn: Number of rules
+
+	partition ConfidenceExperiment = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("C:\Users\reemb\Downloads\dashboard\DataMinig\FP-Growth_and_Eclat_outputs\confidence_experiment.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers", {{"Minimum confidence", type number}, {"Number of rules", Int64.Type}})
+				in
+					#"Changed Type"
+
